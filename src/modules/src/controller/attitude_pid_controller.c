@@ -70,6 +70,10 @@ PidObject pidRollRate = {
   .smc.k_max_smc = SMC_ROLL_K_MAX,
   .smc.integ_st_smc = SMC_ROLL_INTEG_ST,
   .smc.i_st_limit_smc = SMC_ROLL_I_LIMIT_ST,
+  .smc.alpha0_smc = SMC_ROLL_ALPHA0,
+  .smc.alpha1_smc = SMC_ROLL_ALPHA1,
+  .smc.h0_smc = SMC_ROLL_H0,
+  .smc.h1_smc = SMC_ROLL_H1,
 };
 
 PidObject pidPitchRate = {
@@ -88,6 +92,10 @@ PidObject pidPitchRate = {
   .smc.k_max_smc = SMC_PITCH_K_MAX,
   .smc.integ_st_smc = SMC_PITCH_INTEG_ST,
   .smc.i_st_limit_smc = SMC_PITCH_I_LIMIT_ST,
+  .smc.alpha0_smc = SMC_PITCH_ALPHA0,
+  .smc.alpha1_smc = SMC_PITCH_ALPHA1,
+  .smc.h0_smc = SMC_PITCH_H0,
+  .smc.h1_smc = SMC_PITCH_H1,
 };
 
 PidObject pidYawRate = {
@@ -106,6 +114,10 @@ PidObject pidYawRate = {
   .smc.k_max_smc = SMC_YAW_K_MAX,
   .smc.integ_st_smc = SMC_YAW_INTEG_ST,
   .smc.i_st_limit_smc = SMC_YAW_I_LIMIT_ST,
+  .smc.alpha0_smc = SMC_YAW_ALPHA0,
+  .smc.alpha1_smc = SMC_YAW_ALPHA1,
+  .smc.h0_smc = SMC_YAW_H0,
+  .smc.h1_smc = SMC_YAW_H1,
 };
 
 PidObject pidRoll = {
@@ -446,7 +458,21 @@ LOG_ADD(LOG_FLOAT, pitch_integ_st, &pidPitchRate.smc.integ_st_smc)
  * @brief Derivative output roll rate
  */
 LOG_ADD(LOG_FLOAT, yaw_integ_st, &pidYawRate.smc.integ_st_smc)
+
 LOG_GROUP_STOP(pid_rate)
+
+// SMC LOGS
+LOG_GROUP_START(smc_rate)
+
+LOG_ADD(LOG_FLOAT, roll_h0_smc, &pidRollRate.smc.h0_smc)
+LOG_ADD(LOG_FLOAT, pitch_h0_smc, &pidPitchRate.smc.h0_smc)
+LOG_ADD(LOG_FLOAT, yaw_h0_smc, &pidYawRate.smc.h0_smc)
+
+LOG_ADD(LOG_FLOAT, roll_h1_smc, &pidRollRate.smc.h1_smc)
+LOG_ADD(LOG_FLOAT, pitch_h1_smc, &pidPitchRate.smc.h1_smc)
+LOG_ADD(LOG_FLOAT, yaw_h1_smc, &pidYawRate.smc.h1_smc)
+
+LOG_GROUP_STOP(smc_rate)
 
 /**
  * Tuning settings for the gains of the PID
@@ -521,18 +547,18 @@ PARAM_GROUP_STOP(pid_attitude)
  * the Crazyflie, which consists of the yaw, pitch and roll rates 
  */
 PARAM_GROUP_START(pid_rate)
-/**
- * @brief Proportional gain for the PID roll rate controller
- */
-PARAM_ADD(PARAM_FLOAT | PARAM_PERSISTENT, roll_kp, &pidRollRate.kp)
-/**
- * @brief Integral gain for the PID roll rate controller
- */
-PARAM_ADD(PARAM_FLOAT | PARAM_PERSISTENT, roll_ki, &pidRollRate.ki)
-/**
- * @brief Derivative gain for the PID roll rate controller
- */
-PARAM_ADD(PARAM_FLOAT | PARAM_PERSISTENT, roll_kd, &pidRollRate.kd)
+// /**
+//  * @brief Proportional gain for the PID roll rate controller
+//  */
+// PARAM_ADD(PARAM_FLOAT | PARAM_PERSISTENT, roll_kp, &pidRollRate.kp)
+// /**
+//  * @brief Integral gain for the PID roll rate controller
+//  */
+// PARAM_ADD(PARAM_FLOAT | PARAM_PERSISTENT, roll_ki, &pidRollRate.ki)
+// /**
+//  * @brief Derivative gain for the PID roll rate controller
+//  */
+// PARAM_ADD(PARAM_FLOAT | PARAM_PERSISTENT, roll_kd, &pidRollRate.kd)
 /**
  * @brief Feedforward gain for the PID roll rate controller
  */
@@ -717,3 +743,59 @@ PARAM_ADD(PARAM_FLOAT | PARAM_PERSISTENT, pitch_i_lim_st, &pidPitchRate.smc.i_st
  */
 PARAM_ADD(PARAM_FLOAT | PARAM_PERSISTENT, yaw_i_lim_st, &pidYawRate.smc.i_st_limit_smc)
 PARAM_GROUP_STOP(pid_rate)
+
+PARAM_GROUP_START(smc_rate)
+
+/**
+ * @brief Uncertainty magnitude gain for the SMC PID roll rate controller
+ */
+PARAM_ADD(PARAM_FLOAT | PARAM_PERSISTENT, roll_alpha0_smc, &pidRollRate.smc.alpha0_smc) //pidRollRate.smc.alpha0_smc
+/**
+ * @brief Uncertainty magnitude gain for the SMC PID roll rate controller
+ */
+PARAM_ADD(PARAM_FLOAT | PARAM_PERSISTENT, pitch_alpha0_smc, &pidPitchRate.smc.alpha0_smc)
+/**
+ * @brief Uncertainty magnitude gain for the SMC PID roll rate controller
+ */
+PARAM_ADD(PARAM_FLOAT | PARAM_PERSISTENT, yaw_alpha0_smc, &pidYawRate.smc.alpha0_smc)
+
+/**
+ * @brief Uncertainty magnitude gain for the SMC PID roll rate controller
+ */
+PARAM_ADD(PARAM_FLOAT | PARAM_PERSISTENT, roll_alpha1_smc, &pidRollRate.smc.alpha1_smc)
+/**
+ * @brief Uncertainty magnitude gain for the SMC PID roll rate controller
+ */
+PARAM_ADD(PARAM_FLOAT | PARAM_PERSISTENT, pitch_alpha1_smc, &pidPitchRate.smc.alpha1_smc)
+/**
+ * @brief Uncertainty magnitude gain for the SMC PID roll rate controller
+ */
+PARAM_ADD(PARAM_FLOAT | PARAM_PERSISTENT, yaw_alpha1_smc, &pidYawRate.smc.alpha1_smc)
+
+/**
+ * @brief Uncertainty magnitude gain for the SMC PID roll rate controller
+ */
+PARAM_ADD(PARAM_FLOAT | PARAM_PERSISTENT, roll_h0_smc, &pidRollRate.smc.h0_smc)
+/**
+ * @brief Uncertainty magnitude gain for the SMC PID roll rate controller
+ */
+PARAM_ADD(PARAM_FLOAT | PARAM_PERSISTENT, pitch_h0_smc, &pidPitchRate.smc.h0_smc)
+/**
+ * @brief Uncertainty magnitude gain for the SMC PID roll rate controller
+ */
+PARAM_ADD(PARAM_FLOAT | PARAM_PERSISTENT, yaw_h0_smc, &pidYawRate.smc.h0_smc)
+
+/**
+ * @brief Uncertainty magnitude gain for the SMC PID roll rate controller
+ */
+PARAM_ADD(PARAM_FLOAT | PARAM_PERSISTENT, roll_h1_smc, &pidRollRate.smc.h1_smc)
+/**
+ * @brief Uncertainty magnitude gain for the SMC PID roll rate controller
+ */
+PARAM_ADD(PARAM_FLOAT | PARAM_PERSISTENT, pitch_h1_smc, &pidPitchRate.smc.h1_smc)
+/**
+ * @brief Uncertainty magnitude gain for the SMC PID roll rate controller
+ */
+PARAM_ADD(PARAM_FLOAT | PARAM_PERSISTENT, yaw_h1_smc, &pidYawRate.smc.h1_smc)
+
+PARAM_GROUP_STOP(smc_rate)

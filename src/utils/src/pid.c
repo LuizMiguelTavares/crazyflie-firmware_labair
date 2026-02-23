@@ -33,7 +33,7 @@
 #include "param.h"
 
 static int8_t is_PD_ASMC = 1;
-static int8_t use_superTwist = 0;
+static int8_t smc_mode = -1;
 
 void pidInit(PidObject* pid, const float desired, const float kp,
              const float ki, const float kd, const float kff, const float dt,
@@ -131,13 +131,14 @@ float pidUpdateSMC(PidObject* pid, const float measured, const bool isYawAngle, 
   }
 
   pid->outI = pid->ki * pid->integ;
-  if (!is_PD_ASMC){
+  if (!is_PD_ASMC || pid->smc.axis == 3){
     output += pid->outI;
   }
 
   pid->outFF = pid->kff * pid->desired;
   output += pid->outFF;
 
+  pid->smc.outPID = output;
 
   // SMC part
   if (setpoint->thrust > 12000){
@@ -249,48 +250,120 @@ float pidUpdateSMC(PidObject* pid, const float measured, const bool isYawAngle, 
       s_delta_sat = 0.0f;
     }
 
-    // dk_smc = pid->smc.kj_smc * s_delta_sat + pid->smc.ki_smc * s_minus_delta_sat; // fabsf(s_smc)
-    dk_smc = pid->smc.ki_smc * s_minus_delta_sat; // fabsf(s_smc)
-    // dk_smc = pid->smc.kj_smc * s_delta_sat; // fabsf(s_smc)
-    pid->smc.k_smc += dk_smc * pid->dt;
+    // // dk_smc = pid->smc.kj_smc * s_delta_sat + pid->smc.ki_smc * s_minus_delta_sat; // fabsf(s_smc)
+    // dk_smc = pid->smc.ki_smc * s_minus_delta_sat; // fabsf(s_smc)
+    // // dk_smc = pid->smc.kj_smc * s_delta_sat; // fabsf(s_smc)
+    // pid->smc.k_smc += dk_smc * pid->dt;
 
-    if (pid->smc.k_smc < pid->smc.k_min_smc){
-      pid->smc.k_smc = pid->smc.k_min_smc;
-    } else if (pid->smc.k_smc > pid->smc.k_max_smc){
-      pid->smc.k_smc = pid->smc.k_max_smc;
-    }
-
-    pid->smc.outPID = output;
-
-    if (~use_superTwist){
-      pid->smc.outSMC = pid->smc.k_smc*s_smc_sat;
-    }
+    // if (pid->smc.k_smc < pid->smc.k_min_smc){
+    //   pid->smc.k_smc = pid->smc.k_min_smc;
+    // } else if (pid->smc.k_smc > pid->smc.k_max_smc){
+    //   pid->smc.k_smc = pid->smc.k_max_smc;
+    // }
 
 
-    // // Super Twist Part
+    // if (~smc_mode){
+    //   pid->smc.outSMC = pid->smc.k_smc*s_smc_sat;
+    // }
+
+
+    // // // Super Twist Part
+    // float s_smc_sgn;
+
+    // if (s_smc < 0.0f) {
+    //   s_smc_sgn = -1.0f;
+    // } else {
+    //   s_smc_sgn = 1.0f;
+    // }
+
+    // if (smc_mode){
+    //   pid->smc.integ_st_smc += s_smc_sgn * pid->dt;
+    //   // Constrain the integral (unless the iLimit is zero)
+    //   float integral_term_st = pid->smc.kj_smc * pid->smc.integ_st_smc;
+    //   if(pid->smc.i_st_limit_smc != 0)
+    //   {
+    //     integral_term_st = constrain(integral_term_st, -pid->smc.i_st_limit_smc, pid->smc.i_st_limit_smc);
+    //   }
+    //   pid->smc.outSMC = pid->smc.ki_smc * sqrtf(fabsf(s_smc)) * s_smc_sgn + integral_term_st;
+    // }
+
+    // if (is_PD_ASMC){
+    //   output += pid->smc.outSMC;
+    // }
     float s_smc_sgn;
+    float xi_asmc, dh0_smc, dh1_smc;
 
-    if (s_smc < 0.0f) {
-      s_smc_sgn = -1.0f;
-    } else {
-      s_smc_sgn = 1.0f;
-    }
+    switch (smc_mode) {
+      case 0:
+        // dk_smc = pid->smc.kj_smc * s_delta_sat + pid->smc.ki_smc * s_minus_delta_sat; // fabsf(s_smc)
+        dk_smc = pid->smc.ki_smc * s_minus_delta_sat; // fabsf(s_smc)
+        // dk_smc = pid->smc.kj_smc * s_delta_sat; // fabsf(s_smc)
+        pid->smc.k_smc += dk_smc * pid->dt;
 
-    if (use_superTwist){
-      pid->smc.integ_st_smc += s_smc_sgn * pid->dt;
-      // Constrain the integral (unless the iLimit is zero)
-      float integral_term_st = pid->smc.kj_smc * pid->smc.integ_st_smc;
-      if(pid->smc.i_st_limit_smc != 0)
-      {
-        integral_term_st = constrain(integral_term_st, -pid->smc.i_st_limit_smc, pid->smc.i_st_limit_smc);
-      }
-      pid->smc.outSMC = pid->smc.ki_smc * sqrtf(fabsf(s_smc)) * s_smc_sgn + integral_term_st;
+        if (pid->smc.k_smc < pid->smc.k_min_smc){
+          pid->smc.k_smc = pid->smc.k_min_smc;
+        } else if (pid->smc.k_smc > pid->smc.k_max_smc){
+          pid->smc.k_smc = pid->smc.k_max_smc;
+        }
+
+        pid->smc.outSMC = pid->smc.k_smc*s_smc_sat;
+        
+        break;
+
+      case 1:
+        // // Super Twist Part
+        if (s_smc < 0.0f) {
+          s_smc_sgn = -1.0f;
+        } else {
+          s_smc_sgn = 1.0f;
+        }
+
+        pid->smc.integ_st_smc += s_smc_sgn * pid->dt;
+        // Constrain the integral (unless the iLimit is zero)
+        float integral_term_st = pid->smc.kj_smc * pid->smc.integ_st_smc;
+        if(pid->smc.i_st_limit_smc != 0)
+        {
+          integral_term_st = constrain(integral_term_st, -pid->smc.i_st_limit_smc, pid->smc.i_st_limit_smc);
+        }
+        pid->smc.outSMC = pid->smc.ki_smc * sqrtf(fabsf(s_smc)) * s_smc_sgn + integral_term_st;
+      
+        break;
+
+      case 2:
+        // ASMC #3 Part
+        xi_asmc = ew;
+
+        dh0_smc = 100000*fabsf(s_smc) - pid->smc.alpha0_smc * pid->smc.h0_smc;
+        dh1_smc = 100000*fabsf(xi_asmc) * fabsf(s_smc) - pid->smc.alpha1_smc * pid->smc.h1_smc;
+
+        // dh0_smc = 100000*fabsf(s_delta) - pid->smc.alpha0_smc * pid->smc.h0_smc;
+        // dh1_smc = 100000*fabsf(xi_asmc) * fabsf(s_delta) - pid->smc.alpha1_smc * pid->smc.h1_smc;
+
+        pid->smc.h0_smc += dh0_smc*pid->dt;
+        pid->smc.h1_smc += dh1_smc*pid->dt;
+
+        pid->smc.k_smc = pid->smc.h0_smc + pid->smc.h1_smc * fabsf(xi_asmc);
+
+        if (pid->smc.k_smc < pid->smc.k_min_smc){
+          pid->smc.k_smc = pid->smc.k_min_smc;
+        } else if (pid->smc.k_smc > pid->smc.k_max_smc){
+          pid->smc.k_smc = pid->smc.k_max_smc;
+        }
+
+        pid->smc.outSMC = pid->smc.k_smc*s_smc_sat;
+        break;
+
+      default:
+        pid->smc.outSMC = 0.0f;
     }
 
     if (is_PD_ASMC){
       output += pid->smc.outSMC;
     }
+
   }
+
+  
 
   #if CONFIG_CONTROLLER_PID_FILTER_ALL
     //filter complete output instead of only D component to compensate for increased noise from increased barometer influence
@@ -485,6 +558,6 @@ PARAM_ADD(PARAM_UINT8, is_PD_ASMC, &is_PD_ASMC)
 /**
  * @brief Boudary layer for the SMC PID pitch rate controller
  */
-PARAM_ADD(PARAM_UINT8, use_superTwist, &use_superTwist)
+PARAM_ADD(PARAM_UINT8, smc_mode, &smc_mode)
 PARAM_GROUP_STOP(smc)
 

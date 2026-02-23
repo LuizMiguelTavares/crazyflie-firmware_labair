@@ -51,6 +51,10 @@ typedef struct
   float k_max_smc;
   float integ_st_smc;
   float i_st_limit_smc;
+  float alpha0_smc;
+  float alpha1_smc;
+  float h0_smc;
+  float h1_smc;
 } SMC;
 
 typedef struct
