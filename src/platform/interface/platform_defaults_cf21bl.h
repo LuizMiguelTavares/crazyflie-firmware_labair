@@ -155,3 +155,52 @@
 #define PID_POS_VEL_Y_MAX 1.0f
 #define PID_POS_VEL_Z_MAX 1.0f
 
+// SMC
+
+# define SMC_ROLL_K       1.0f
+# define SMC_ROLL_LAMBDA  1.0f
+# define SMC_ROLL_SIGMA   1.0f
+# define SMC_ROLL_KI      1.0f
+# define SMC_ROLL_DELTA   1.0f
+# define SMC_ROLL_KJ      1.0f
+# define SMC_ROLL_SIGMA_SDELTA   1.0f
+# define SMC_ROLL_K_MIN   1.0f
+# define SMC_ROLL_K_MAX   1.0f
+# define SMC_ROLL_INTEG_ST   0.0f
+# define SMC_ROLL_I_LIMIT_ST 1.0f
+# define SMC_ROLL_ALPHA0  1.0f
+# define SMC_ROLL_ALPHA1  1.0f
+# define SMC_ROLL_H0      1.0f
+# define SMC_ROLL_H1      1.0f
+
+# define SMC_PITCH_K      1.0f
+# define SMC_PITCH_LAMBDA 1.0f
+# define SMC_PITCH_SIGMA  1.0f
+# define SMC_PITCH_KI     1.0f
+# define SMC_PITCH_DELTA  1.0f
+# define SMC_PITCH_KJ     1.0f
+# define SMC_PITCH_SIGMA_SDELTA  1.0f
+# define SMC_PITCH_K_MIN  1.0f
+# define SMC_PITCH_K_MAX  1.0f
+# define SMC_PITCH_INTEG_ST  0.0f
+# define SMC_PITCH_I_LIMIT_ST 1.0f
+# define SMC_PITCH_ALPHA0 1.0f
+# define SMC_PITCH_ALPHA1 1.0f
+# define SMC_PITCH_H0     1.0f
+# define SMC_PITCH_H1     1.0f
+
+# define SMC_YAW_K      1.0f
+# define SMC_YAW_LAMBDA 1.0f
+# define SMC_YAW_SIGMA  1.0f
+# define SMC_YAW_KI     1.0f
+# define SMC_YAW_DELTA  1.0f
+# define SMC_YAW_KJ     1.0f
+# define SMC_YAW_SIGMA_SDELTA  1.0f
+# define SMC_YAW_K_MIN  1.0f
+# define SMC_YAW_K_MAX  1.0f
+# define SMC_YAW_INTEG_ST  0.0f
+# define SMC_YAW_I_LIMIT_ST 1.0f
+# define SMC_YAW_ALPHA0 1.0f
+# define SMC_YAW_ALPHA1 1.0f
+# define SMC_YAW_H0     1.0f
+# define SMC_YAW_H1     1.0f
