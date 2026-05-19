@@ -318,14 +318,18 @@ float pidUpdateSMC(PidObject* pid, const float measured, const bool isYawAngle, 
           s_smc_sgn = 1.0f;
         }
 
-        pid->smc.integ_st_smc += s_smc_sgn * pid->dt;
+        // pid->smc.integ_st_smc += s_smc_sgn * pid->dt;
+        pid->smc.integ_st_smc += pid->smc.kj_smc * s_delta_sat * pid->dt;
+
+        pid->smc.integ_st_smc = constrain(pid->smc.integ_st_smc, -pid->smc.i_st_limit_smc, pid->smc.i_st_limit_smc);
+        
         // Constrain the integral (unless the iLimit is zero)
-        float integral_term_st = pid->smc.kj_smc * pid->smc.integ_st_smc;
-        if(pid->smc.i_st_limit_smc != 0)
-        {
-          integral_term_st = constrain(integral_term_st, -pid->smc.i_st_limit_smc, pid->smc.i_st_limit_smc);
-        }
-        pid->smc.outSMC = pid->smc.ki_smc * sqrtf(fabsf(s_smc)) * s_smc_sgn + integral_term_st;
+        // float integral_term_st = pid->smc.kj_smc * pid->smc.integ_st_smc;
+        // if(pid->smc.i_st_limit_smc != 0)
+        // {
+        //   integral_term_st = constrain(integral_term_st, -pid->smc.i_st_limit_smc, pid->smc.i_st_limit_smc);
+        // }
+        pid->smc.outSMC = pid->smc.ki_smc * sqrtf(fabsf(s_smc)) * s_smc_sgn + pid->smc.integ_st_smc;
       
         break;
 
