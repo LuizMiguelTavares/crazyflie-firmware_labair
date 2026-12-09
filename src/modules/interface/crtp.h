@@ -30,7 +30,8 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-#define CRTP_PROTOCOL_VERSION 10
+/** Current version of the CRTP subsystem protocols. */
+#define CRTP_PROTOCOL_VERSION 13
 
 #define CRTP_MAX_DATA_SIZE 30
 
@@ -47,6 +48,7 @@ typedef enum {
   CRTP_PORT_LOCALIZATION     = 0x06,
   CRTP_PORT_SETPOINT_GENERIC = 0x07,
   CRTP_PORT_SETPOINT_HL      = 0x08,
+  CRTP_PORT_SUPERVISOR       = 0x09,
   CRTP_PORT_PLATFORM         = 0x0D,
   CRTP_PORT_LINK             = 0x0F,
 } CRTPPort;
@@ -168,7 +170,6 @@ struct crtpLinkOperations
   int (*sendPacket)(CRTPPacket *pk);
   int (*receivePacket)(CRTPPacket *pk);
   bool (*isConnected)(void);
-  int (*reset)(void);
 };
 
 void crtpSetLink(struct crtpLinkOperations * lk);
@@ -180,13 +181,5 @@ void crtpSetLink(struct crtpLinkOperations * lk);
  * @return true if conencted, otherwise false
  */
 bool crtpIsConnected(void);
-
-/**
- * Reset the CRTP communication by flushing all the queues that
- * contain packages.
- *
- * @return 0 for success
- */
-int crtpReset(void);
 
 #endif /*CRTP_H_*/

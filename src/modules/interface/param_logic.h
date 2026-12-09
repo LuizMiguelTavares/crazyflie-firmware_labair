@@ -132,6 +132,16 @@ void paramSetInt(paramVarId_t varid, int valuei);
  */
 void paramSetFloat(paramVarId_t varid, float valuef);
 
+/** Persist the current value of a parameter to storage
+ *
+ * The value will be restored on the next boot. Equivalent to calling
+ * paramPersistentStore via CRTP, but callable from app code.
+ *
+ * @param varid variable ID, returned by paramGetVarId()
+ * @return true if the value was stored successfully
+ */
+bool paramPersistentStoreByVarId(paramVarId_t varid);
+
 /**
  * @brief Initialize the parameter subsystem
  */
@@ -148,8 +158,10 @@ void paramReadProcess(CRTPPacket *p);
 void paramTOCProcess(CRTPPacket *p, int command);
 
 void paramGetDefaultValue(CRTPPacket *p);
+void paramGetDefaultValueV2(CRTPPacket *p);
 void paramSetByName(CRTPPacket *p);
 void paramGetExtendedType(CRTPPacket *p);
+void paramGetExtendedTypeV2(CRTPPacket *p);
 void paramPersistentStore(CRTPPacket *p);
 void paramPersistentGetState(CRTPPacket *p);
 void paramPersistentClear(CRTPPacket *p);
