@@ -322,12 +322,17 @@ static void sensorsTask(void *param)
          processAccScale(accelRaw.x, accelRaw.y, accelRaw.z);
       }
 
+      imuSampleForHook_t hookSample;
+      hookSample.interruptTimestampUs = sensorData.interruptTimestamp;
+
       /* Gyro */
       gyroScaledIMU.x =  (gyroRaw.x - gyroBias.x) * SENSORS_BMI088_DEG_PER_LSB_CFG;
       gyroScaledIMU.y =  (gyroRaw.y - gyroBias.y) * SENSORS_BMI088_DEG_PER_LSB_CFG;
       gyroScaledIMU.z =  (gyroRaw.z - gyroBias.z) * SENSORS_BMI088_DEG_PER_LSB_CFG;
       sensorsAlignToAirframe(&gyroScaledIMU, &sensorData.gyro);
+      hookSample.gyroUnfilteredDps = sensorData.gyro;
       applyAxis3fLpf((lpf2pData*)(&gyroLpf), &sensorData.gyro);
+      hookSample.gyroFilteredDps = sensorData.gyro;
 
       measurement.type = MeasurementTypeGyroscope;
       measurement.data.gyroscope.gyro = sensorData.gyro;
@@ -339,11 +344,15 @@ static void sensorsTask(void *param)
       accScaledIMU.z = accelRaw.z * SENSORS_BMI088_G_PER_LSB_CFG / accScale;
       sensorsAlignToAirframe(&accScaledIMU, &accScaled);
       sensorsAccAlignToGravity(&accScaled, &sensorData.acc);
+      hookSample.accUnfilteredG = sensorData.acc;
       applyAxis3fLpf((lpf2pData*)(&accLpf), &sensorData.acc);
+      hookSample.accFilteredG = sensorData.acc;
 
       measurement.type = MeasurementTypeAcceleration;
       measurement.data.acceleration.acc = sensorData.acc;
       estimatorEnqueue(&measurement);
+
+      sensorsImuSampleHook(&hookSample);
     }
 
     if (isBarometerPresent)
@@ -989,6 +998,13 @@ static void applyAxis3fLpf(lpf2pData *data, Axis3f* in)
   for (uint8_t i = 0; i < 3; i++) {
     in->axis[i] = lpf2pApply(&data[i], in->axis[i]);
   }
+}
+
+// Default: do nothing. An app defines its own (non-weak) sensorsImuSampleHook() to
+// receive every IMU sample; see sensors.h.
+__attribute__((weak)) void sensorsImuSampleHook(const imuSampleForHook_t *sample)
+{
+  (void)sample;
 }
 
 void sensorsBmi088Bmp3xxDataAvailableCallback(void)

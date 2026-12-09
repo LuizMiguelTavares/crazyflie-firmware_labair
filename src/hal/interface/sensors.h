@@ -69,4 +69,29 @@ bool isSensorsSuspended();
  */
 void sensorsSetAccMode(accModes accMode);
 
+/**
+ * One IMU sample, as handed to sensorsImuSampleHook().
+ *
+ * "Unfiltered" values are bias-corrected, scaled and aligned to the airframe, but taken
+ * before the onboard low-pass filters, so they carry no filter delay. "Filtered" values
+ * are the ones the stabilizer uses (gyro LPF 80 Hz, accelerometer LPF 30 Hz).
+ */
+typedef struct {
+  uint64_t interruptTimestampUs; // IMU data-ready interrupt time, usecTimestamp() [us]
+  Axis3f gyroUnfilteredDps;      // [deg/s]
+  Axis3f accUnfilteredG;         // [G]
+  Axis3f gyroFilteredDps;        // [deg/s]
+  Axis3f accFilteredG;           // [G]
+} imuSampleForHook_t;
+
+/**
+ * Called by the sensors task once per IMU sample (1 kHz), right after the sample is
+ * processed. The default implementation is empty and weak: an app overrides it to get
+ * every sample with its exact time. Runs in the sensors task (priority SENSORS_TASK_PRI):
+ * keep it short, never block.
+ *
+ * Only the BMI088 + BMP3xx driver (Crazyflie 2.1, 2.1+ and 2.1 Brushless) calls it.
+ */
+void sensorsImuSampleHook(const imuSampleForHook_t *sample);
+
 #endif //__SENSORS_H__
