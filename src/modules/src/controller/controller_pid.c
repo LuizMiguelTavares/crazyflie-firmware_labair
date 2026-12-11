@@ -30,6 +30,15 @@ static float accelz;
 static float control_dt_us = 0.0f;
 
 static uint8_t useSMC = 0;
+
+// Yaw em modo rate (modeVelocity): 1 = o rate pedido vai direto para o PID de rate, como já
+// acontece com roll e pitch; 0 = o comportamento original da Bitcraze (commit 55cfe57b, 2015,
+// "Corrected YAW rate control drift"): o rate é integrado num ângulo desejado, controlado pelo
+// PID de atitude contra o yaw estimado a bordo, para segurar o rumo no voo manual. Com um
+// controle de yaw no PC (que já fecha a malha de ângulo com o próprio estimador), essa segunda
+// malha acumula erro quando o yaw não acompanha (yawMaxDelta = 0: sem limite) e o cobra de uma vez:
+// trancos de yaw de até 8 rad/s nos voos rápidos do cf9 (2026-12-11).
+static uint8_t yawRateDirect = 1;
 static float k_phi = 50.0f;
 static float k_theta = 50.0f;
 static float k_psi = 12.5f;
@@ -290,6 +299,9 @@ void controllerPid(control_t *control, const setpoint_t *setpoint,
     if (setpoint->mode.pitch == modeVelocity) {
       rateDesired.pitch = setpoint->attitudeRate.pitch;
     }
+    if (setpoint->mode.yaw == modeVelocity && yawRateDirect) {
+      rateDesired.yaw = setpoint->attitudeRate.yaw;
+    }
 
     // TODO: Investigate possibility to subtract gyro drift.
     if (useSMC==0) {
@@ -430,6 +442,16 @@ LOG_GROUP_STOP(smc)
  * Tuning settings for the gains of the PID controller for the rate angles of
  * the Crazyflie, which consists of the yaw, pitch and roll rates 
  */
+/**
+ * Yaw no modo rate do controlador PID
+ */
+PARAM_GROUP_START(yawRateCtrl)
+/**
+ * @brief 1: o rate de yaw pedido vai direto para o PID de rate; 0: integrado num ângulo (original)
+ */
+PARAM_ADD(PARAM_UINT8, direct, &yawRateDirect)
+PARAM_GROUP_STOP(yawRateCtrl)
+
 PARAM_GROUP_START(smc)
 
 /**
